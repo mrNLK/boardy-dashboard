@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boardy BD Pipeline</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',system-ui,sans-serif;background:#0a0a0f;color:#e2e8f0;min-height:100vh}
+.m{font-family:'JetBrains Mono',monospace}
+.c{max-width:1440px;margin:0 auto;padding:32px 24px}
+.tag{font-size:11px;color:#00e5a0;text-transform:uppercase;letter-spacing:2px;margin-bottom:6px}
+h1{font-size:28px;font-weight:700;color:#f8fafc;letter-spacing:-0.5px}
+.sub{font-size:13px;color:#64748b;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:24px 0}
+.sc{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:16px 20px}
+.sl{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px}
+.sv{font-size:28px;font-weight:700}
+.fl{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.fi,.fs{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:6px;color:#e2e8f0;padding:8px 12px;font-size:13px;font-family:'JetBrains Mono',monospace;outline:none}
+.fi:focus,.fs:focus{border-color:rgba(0,229,160,0.3)}
+.fi{flex:1 1 260px;min-width:200px}
+.fs{cursor:pointer}
+select option{background:#1a1a2e;color:#e2e8f0}
+.rg{display:flex;align-items:center;gap:8px}
+input[type="range"]{width:80px;accent-color:#00e5a0}
+.cnt{font-size:12px;color:#64748b;margin-bottom:12px}
+.tw{overflow-x:auto;border-radius:10px;border:1px solid rgba(255,255,255,0.06)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:rgba(255,255,255,0.03)}
+th{padding:12px 14px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#64748b;cursor:pointer;user-select:none;border-bottom:1px solid rgba(255,255,255,0.06);white-space:nowrap;transition:color .15s}
+th:hover{color:#94a3b8}
+th.a{color:#00e5a0}
+td{padding:12px 14px}
+tbody tr{border-bottom:1px solid rgba(255,255,255,0.04);transition:background .15s}
+tbody tr:hover{background:rgba(255,255,255,0.03)}
+.s{font-weight:700;font-size:16px}
+.sg{color:#00e5a0}.sb{color:#38bdf8}.sy{color:#fbbf24}.sx{color:#94a3b8}
+.nm{font-weight:600;color:#f8fafc}
+.co{color:#94a3b8;font-size:12px}
+.bd{padding:3px 8px;border-radius:4px;font-size:11px;font-weight:500;display:inline-block}
+.bs{background:rgba(0,229,160,0.12);color:#00e5a0}
+.bp{background:rgba(129,140,248,0.12);color:#818cf8}
+.se{color:#94a3b8;font-size:12px}
+.ra{font-size:12px;color:#e2e8f0}
+.tr{color:#94a3b8;font-size:12px;line-height:1.5}
+.e3{color:#ef4444;font-weight:600;font-size:11px}
+.e7{color:#fbbf24;font-weight:600;font-size:11px}
+.eo{color:#94a3b8;font-weight:600;font-size:11px}
+.ft{margin-top:20px;padding:14px 0;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;font-size:11px;color:#475569}
+@media(max-width:768px){.c{padding:16px 12px}h1{font-size:22px}.sv{font-size:22px}.fi{min-width:100%}}
+</style>
+</head>
+<body>
+<div class="c">
+<div style="margin-bottom:28px">
+<div class="m tag">Boardy Pipeline</div>
+<h1>BD Target List for Amir</h1>
+<div class="sub" id="sub"></div>
+</div>
+<div class="stats" id="stats"></div>
+<div class="fl">
+<input class="fi m" id="q" placeholder="Search name, company, sector, traction...">
+<select class="fs m" id="sf"><option value="All">All Stages</option><option value="Seed">Seed</option><option value="Pre-seed">Pre-seed</option></select>
+<select class="fs m" id="ef"><option value="All">All Sectors</option></select>
+<div class="rg"><span class="m" style="font-size:12px;color:#64748b">Min:</span><input type="range" id="ms" min="0" max="90" value="0"><span class="m" style="font-size:13px;color:#00e5a0;min-width:24px" id="mv">0</span></div>
+</div>
+<div class="m cnt" id="cnt"></div>
+<div class="tw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="ft m"><span>Source: Boardy.ai / BD Pipeline</span><span id="gen"></span></div>
+</div>
+<script>
+const F=[
+{s:93,n:"Nick Lulofs",c:"Hypernym",st:"Seed",se:"AI Infrastructure",r:"$1-2M",t:"~$23K/mo run rate; Meta Llama + AWS partnerships; 30x context expansion",e:"3d"},
+{s:90,n:"Vinayak Vadoothker",c:"Intual",st:"Seed",se:"Enterprise AI / Regulated Safety",r:"$1.5M",t:"$15K ARR from 2 active pilots; GNN/REL semantic platform",e:"7d"},
+{s:88,n:"Teodos Pejoski",c:"Oobo.ai",st:"Pre-seed",se:"AI/Developer Tools",r:"$1M",t:"8 enterprise pilots incl. paid POC w/ 200+ eng org; 7,500+ commits analyzed",e:"3d"},
+{s:86,n:"Brayden Levangie",c:"Levangie Labs",st:"Pre-seed",se:"AI/Enterprise Software",r:"$2-5M",t:"$0 to $55K MRR in ~2 months; zero churn; Fortune 50 pilot",e:"3d"},
+{s:85,n:"Ravi Tandon",c:"DecoverAI",st:"Seed",se:"Legal Tech",r:"$5M",t:"~$600K closed, 5 customers; IIT + Princeton CS; ex-ThoughtSpot/Spotnana",e:"3d"},
+{s:85,n:"Victor Luo",c:"Perfectly (YC W26)",st:"Seed",se:"SaaS/AI Recruiting",r:"$4M",t:"~$1M ARR in ~1.5 months; ex-TikTok ML; $2M placements in progress",e:"3d"},
+{s:80,n:"Chloe Duckworth",c:"Valence AI",st:"Seed",se:"AI/ML Applications",r:"$5M",t:"$1.2M ARR profitable; 25 enterprise customers; $100-150K ACVs",e:"3d"},
+{s:79,n:"David Naffis",c:"Adwave",st:"Seed",se:"AdTech/CTV",r:"$2M",t:"4 prior exits; Presidential Innovation Fellow; breakeven June 2026",e:"3d"},
+{s:79,n:"Vahan Melkonyan",c:"Jellie AI",st:"Seed",se:"SaaS/HR Tech",r:"$1.2M",t:"$576K ARR; 53 paying agencies; 15% MoM; 3x founder, 2 exits",e:"3d"},
+{s:78,n:"Camilo Lopez",c:"Infinite Creator",st:"Seed",se:"AI/ML Applications",r:"$2.5M",t:"~$650K ARR; ~20% MoM; RE/MAX + Douglas Elliman investors",e:"3d"},
+{s:78,n:"Evan Powell",c:"DeepTempo",st:"Seed",se:"Cybersecurity",r:"$7.5M",t:"Deutsche Telekom, Verizon, Stanford pilots; ~$4M projected rev; 5 exits",e:"3d"},
+{s:78,n:"Federico Cismondi",c:"BRNDTS",st:"Seed",se:"AI/AdTech",r:"$2M",t:"$1.1M ARR ~15 months; ~30 clients; PhD AI; 3 exits ($40M+)",e:"3d"},
+{s:77,n:"Eduardo Gonzalez",c:"Xpress AI",st:"Seed",se:"AI/Enterprise SaaS",r:"$2.5M",t:"3-4 enterprise clients, 6-figure deals; 530% YoY cloud growth",e:"3d"},
+{s:77,n:"Daniel Cohen-Dumani",c:"Experio AI",st:"Pre-seed",se:"AI/Professional Services",r:"$1M SAFE",t:"$275K ARR; $3.5-4M+ pipeline; bootstrapped Portal to $7M",e:"3d"},
+{s:77,n:"Jayden Watson",c:"aion",st:"Seed",se:"AI/ML Applications",r:"$5M",t:"$2M ARR in ~12 months; interoperable AI cloud",e:"3d"},
+{s:76,n:"Kevin Callahan",c:"Uniblock",st:"Seed",se:"Developer Infra (Web3)",r:"$4M",t:"~$1.5M ARR; ~3-4K customers; 1B monthly API calls; ex-Twitter/Coinbase",e:"3d"},
+{s:76,n:"Daniel Lizio-Katzen",c:"TwinsAI",st:"Pre-seed",se:"SaaS/AI GTM",r:"$1.5M",t:"19 paying; ~$7.5K MRR doubling monthly; Booker co-founder ($150M exit)",e:"3d"},
+{s:76,n:"Joe Monastiero",c:"ShopperGPT",st:"Pre-seed",se:"AI/ML Applications",r:"$1M",t:"30+ yr operator; InterVideo ($36M ARR, IPO); patent-pending; pilot phase",e:"10d"},
+{s:75,n:"Nathaniel Estis Green",c:"Meso",st:"Seed",se:"AI/ML Applications",r:"$3M",t:"$1.1M ARR; ~300% YoY; zero churn; ~130% NRR; Yum!/Universal/Warner",e:"3d"},
+{s:75,n:"Adam Svet",c:"TrainHQ",st:"Seed",se:"AI Sales Enablement",r:"$3M",t:"~$1M ARR in ~12 months; prior $70M exit; global enterprise customers",e:"3d"},
+{s:75,n:"Jegan Selvaraj",c:"Thunai AI",st:"Seed",se:"AI/Enterprise Automation",r:"$3M",t:"$500K ARR in 6 months bootstrapped; 5 Fortune 500 incl. Home Depot",e:"3d"},
+{s:75,n:"Sanjit Juneja",c:"Darwin",st:"Seed",se:"AI/Media/Adtech",r:"$4M",t:"100K+ users; 63M follower partnerships; 4x conversion lift; age 22",e:"3d"},
+{s:74,n:"Sarkhan Badirli",c:"Glacies Biome",st:"Seed",se:"Healthcare/Biotech",r:"$4M",t:"~$300K ARR ~7 months; PhD Purdue; ex-Eli Lilly ML Research",e:"3d"},
+{s:74,n:"Sebastian Sheng",c:"Brick",st:"Seed",se:"Climate/Energy",r:"$3M",t:"~$1M ARR ~7 months; 25+ live sites; 15-35% energy savings",e:"3d"},
+{s:74,n:"Navjeet Chhina",c:"Nucleus4D",st:"Pre-seed",se:"AI/Spatial/PropTech",r:"$1.5-2M",t:"~$20K MRR; Four Seasons + Hyatt; Zillow distribution",e:"3d"},
+{s:73,n:"Vaibhav Saxena",c:"Infer (YC S21)",st:"Seed",se:"InsurTech",r:"$5M",t:"$650K live ARR; $1M contracted; 18 customers incl. Fortune 100; 0 churn",e:"3d"},
+{s:73,n:"Daniel Steele",c:"Listening Post",st:"Pre-seed",se:"AI/ML Applications",r:"$2M",t:"$1.3M signed contracts; 3x founder, 3 exits incl. Influential ($500M)",e:"3d"},
+{s:73,n:"Brandon Amoroso",c:"SCALIS",st:"Seed",se:"SaaS/Software",r:"$5M+",t:"$250K ARR in <4.5 months; 12+ Lever/Greenhouse migrations; Forbes 30u30",e:"3d"},
+{s:72,n:"Benjamin Stern",c:"Tenkara AI",st:"Seed",se:"Supply Chain/Logistics",r:"$5M",t:"$20K to $90K MRR in 1 month; $1.2M rev in 6 months; Thiel Fellow",e:"3d"},
+{s:71,n:"Abhay G.",c:"Frizzle (YC)",st:"Seed",se:"EdTech/SaaS",r:"$2.5M",t:"$70K ARR in 10 weeks; 18% WoW; 200+ teachers; ex-Coinbase AI product",e:"3d"},
+{s:71,n:"Masoud Jalali",c:"Fintor",st:"Seed",se:"Financial Services",r:"$10M",t:"$8.5M committed of $10M; prior exit (Visionful); PhD UCSD",e:"3d"},
+{s:71,n:"Smayan Mehra",c:"Anchr",st:"Seed",se:"Supply Chain/Logistics",r:"$15M",t:"$1M cARR in ~12 weeks; ~50% MoM; $6B/yr enterprise customer; ex-Apple ML",e:"3d"},
+{s:70,n:"Ali Mirzaei",c:"Dimension",st:"Seed",se:"Social Commerce",r:"$2M",t:"$2M ARR; profitable since Jan; #1 TikTok Shop US; $35M+ halo rev",e:"3d"},
+{s:69,n:"Felix D.",c:"Upfirst",st:"Seed",se:"SaaS",r:"$2.5M",t:"~$25K MRR; 500+ paying; 35-40% MoM; prior exit SimpleTexting $20M ARR",e:"3d"},
+{s:69,n:"Hudson Liao",c:"The Hog (YC F25)",st:"Seed",se:"SaaS/AI GTM",r:"$2M",t:"$18K MRR; ~160 paying in 3 weeks; 15+ yr GTM vet; 2 prior exits",e:"3d"},
+{s:69,n:"Saad Bin Shafiq",c:"Nodes.inc",st:"Seed",se:"AI/ML",r:"$3M",t:"Fortune 500 at ~$120K ARR; pipeline: Squarespace, Fidelity, Stripe",e:"3d"},
+{s:69,n:"Sunil Bagai",c:"Prosperix.ai",st:"Seed",se:"Workforce Mgmt/AI",r:"$3M",t:"~$2M recurring rev; ~12 enterprise customers; British Council (25K workers)",e:"3d"},
+{s:69,n:"Dax Hamman",c:"FOMO.ai",st:"Seed",se:"AI Marketing",r:"$2.3M",t:"~$1.7M ARR projected; Noom, Minted, PetMeds; prior $122M exit (Chango)",e:"3d"},
+{s:68,n:"Michael Wang",c:"Mielto",st:"Pre-seed",se:"AI Infrastructure",r:"$2M",t:"Pre-revenue; 3x founder; ex-Workday; 1st place YC Hackathon 2025",e:"9d"},
+{s:67,n:"Shazor Khan",c:"Scaylor",st:"Pre-seed",se:"Data Infrastructure",r:"$2M",t:"~$320K ARR in <3 months; Snowflake/Databricks alternative angle",e:"3d"},
+{s:66,n:"Sam Singh",c:"Sentium AI (MAXX)",st:"Seed",se:"AI/Proptech",r:"$5M",t:"~$20K MRR month 1 stealth; ~3 hrs/day engagement; 4x founder, 3 exits",e:"3d"},
+{s:66,n:"Tomas Uribe",c:"Mavity",st:"Seed",se:"AI Creative Ops",r:"$3M",t:"$1.2M+ ARR; 3x YoY; 2,000+ workspaces; ex-UN marketing lead",e:"3d"},
+{s:65,n:"Tim Moore",c:"Clixie AI",st:"Seed",se:"SaaS/Software",r:"$1M",t:"$3.6M projected contract rev; Google + U of Michigan; 35+ yr operator",e:"3d"},
+{s:65,n:"Cameron Searcy",c:"Cogniscience Labs",st:"Pre-seed",se:"AI/ML Applications",r:"$500K-$1M",t:"Solo founder; backprop-free cognitive system; psych/neuro background",e:"10d"},
+{s:64,n:"Will R.",c:"Synetic.ai",st:"Seed",se:"AI/CV/Industrial",r:"$2M",t:"$600K ARR FY2026; $3.5M pipeline; Union Pacific, John Deere, Gen. Dynamics",e:"3d"},
+{s:64,n:"Henry Marks",c:"Periphery",st:"Pre-seed",se:"AI/ML Applications",r:"$2M",t:"2 active users incl. Firstwork (YC S24); 5 in pipeline; founding eng Durate (YC F24)",e:"8d"},
+{s:63,n:"Dima Syrotkin",c:"Pandatron",st:"Seed",se:"AI/Enterprise Change Mgmt",r:"$5M",t:"~$670K ARR; 0 churn; Panasonic, Mitsubishi, KPMG; $8.1M Marriott pending",e:"3d"},
+{s:63,n:"Trevor Schrier",c:"Ally Solutions",st:"Seed",se:"SaaS/AI",r:"$2M",t:"~$350K ARR; ~100 paying clients; targeting $1M ARR EOY",e:"3d"},
+{s:63,n:"Imran Syed",c:"Hatchproof",st:"Seed",se:"SaaS",r:"$4M",t:"~$140K ARR; IBM design partner; ex-CEO Instapage ($80M acq. by airSlate)",e:"3d"},
+{s:63,n:"Rupesh K.",c:"Legal ML (stealth)",st:"Pre-seed",se:"AI/ML Applications",r:"Unknown",t:"Open-source Pipecat contributor (59% to 94% accuracy); ex-smallest.ai",e:"7d"}
+];
+let sk="s",sd="desc";
+const cols=[{k:"s",l:"Score",w:"65px"},{k:"n",l:"Founder",w:"155px"},{k:"c",l:"Company",w:"145px"},{k:"st",l:"Stage",w:"85px"},{k:"se",l:"Sector",w:"175px"},{k:"r",l:"Raise",w:"85px"},{k:"t",l:"Key Traction"},{k:"e",l:"Exp",w:"50px"}];
+const secs=[...new Set(F.map(f=>f.se))].sort();
+const ef=document.getElementById("ef");
+secs.forEach(s=>{const o=document.createElement("option");o.value=s;o.textContent=s;ef.appendChild(o)});
+document.getElementById("sub").textContent=F.length+" founders from Boardy.ai dashboard";
+document.getElementById("gen").textContent="Generated "+new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+function sc(v){return v>=85?"sg":v>=75?"sb":v>=70?"sy":"sx"}
+function bc(v){return v.toLowerCase().includes("pre")?"bp":"bs"}
+function ec(v){return v==="3d"?"e3":v==="7d"?"e7":"eo"}
+function x(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML}
+function render(){
+const q=document.getElementById("q").value.toLowerCase();
+const stf=document.getElementById("sf").value;
+const sef=document.getElementById("ef").value;
+const mn=parseInt(document.getElementById("ms").value);
+document.getElementById("mv").textContent=mn;
+let L=F.filter(f=>{
+const mq=!q||f.n.toLowerCase().includes(q)||f.c.toLowerCase().includes(q)||f.se.toLowerCase().includes(q)||f.t.toLowerCase().includes(q);
+const ms=stf==="All"||(stf==="Seed"&&f.st.toLowerCase()==="seed")||(stf==="Pre-seed"&&f.st.toLowerCase().includes("pre"));
+const me=sef==="All"||f.se===sef;
+return mq&&ms&&me&&f.s>=mn;
+});
+L.sort((a,b)=>{let av=a[sk],bv=b[sk];if(typeof av==="string"){av=av.toLowerCase();bv=bv.toLowerCase()}if(av<bv)return sd==="asc"?-1:1;if(av>bv)return sd==="asc"?1:-1;return 0});
+const avg=L.length?Math.round(L.reduce((a,f)=>a+f.s,0)/L.length):0;
+const e3=L.filter(f=>f.e==="3d").length;
+document.getElementById("stats").innerHTML=[
+{l:"Total Founders",v:L.length,c:"#00e5a0"},
+{l:"Avg Score",v:avg,c:"#38bdf8"},
+{l:"Expiring in 3d",v:e3,c:"#ef4444"}
+].map(s=>`<div class="sc"><div class="m sl">${s.l}</div><div class="m sv" style="color:${s.c}">${s.v}</div></div>`).join("");
+document.getElementById("th").innerHTML=cols.map(c=>`<th class="${sk===c.k?"a":""}" style="${c.w?"width:"+c.w:""}" data-k="${c.k}">${c.l}${sk===c.k?(sd==="asc"?" \u2191":" \u2193"):""}</th>`).join("");
+document.querySelectorAll("th[data-k]").forEach(th=>{th.onclick=()=>{const k=th.dataset.k;if(sk===k)sd=sd==="asc"?"desc":"asc";else{sk=k;sd=k==="s"?"desc":"asc"}render()}});
+document.getElementById("cnt").textContent="Showing "+L.length+" of "+F.length;
+document.getElementById("tb").innerHTML=L.map(f=>`<tr>
+<td><span class="m s ${sc(f.s)}">${f.s}</span></td>
+<td class="nm">${x(f.n)}</td>
+<td class="m co">${x(f.c)}</td>
+<td><span class="m bd ${bc(f.st)}">${x(f.st)}</span></td>
+<td class="se">${x(f.se)}</td>
+<td class="m ra">${x(f.r)}</td>
+<td class="tr">${x(f.t)}</td>
+<td><span class="m ${ec(f.e)}">${f.e}</span></td>
+</tr>`).join("")}
+document.getElementById("q").addEventListener("input",render);
+document.getElementById("sf").addEventListener("change",render);
+document.getElementById("ef").addEventListener("change",render);
+document.getElementById("ms").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
